@@ -1,13 +1,20 @@
 [build-system]
-requires = ["setuptools>=64", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "n4c-weather"
 version = "2.2.0"
 description = "Nature4Cast weather data client"
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["httpx>=0.27,<1", "numpy>=1.24,<3"]
 
 [tool.setuptools]
 packages = ["n4c_weather"]
+
+[project.urls]
+Repository = "https://github.com/nature4cast/weather-api-sdk"
+Issues = "https://github.com/nature4cast/weather-api-sdk/issues"

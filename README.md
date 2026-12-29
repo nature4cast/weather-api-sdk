@@ -87,3 +87,30 @@ python tests/smoke.py
 mvn -f java/pom.xml package dependency:build-classpath -Dmdep.outputFile=target/cp.txt
 java -cp "java/target/classes:$(cat java/target/cp.txt)" tests/Smoke.java
 ```
+
+## 自动构建和发布
+
+主分支提交、拉取请求和手动运行只构建并保存产物。推送正式标签会按语言触发对应的发布任务，标签版本须与包版本一致。已发布版本请递增版本号。
+
+| 目标 | 版本文件 | 标签示例 | GitHub Environment |
+|---|---|---|---|
+| PyPI | python/pyproject.toml | `python-v2.2.0` | pypi |
+| Maven Central | java/pom.xml | `java-v0.1.0` | maven-central |
+
+首次发布前完成以下配置。
+
+1. 在 [PyPI Trusted Publishing](https://pypi.org/manage/account/publishing/) 添加 GitHub 发布者。项目为 `n4c-weather`，所有者为 `nature4cast`，仓库为 `weather-api-sdk`，工作流文件为 `python.yml`，环境为 `pypi`。使用 OIDC，无需保存 PyPI API Token。
+2. 在 [Central Portal](https://central.sonatype.com/) 验证 `com.nature4cast` 命名空间，生成用户令牌。将令牌的用户名和密码分别存为 `maven-central` 环境的 `CENTRAL_USERNAME` 和 `CENTRAL_PASSWORD`。发布签名公钥，配置签名专用的 ASCII 装甲私钥 `GPG_PRIVATE_KEY` 和口令 `GPG_PASSPHRASE`。
+3. 在 GitHub 仓库设置中限制两个环境只接受相应的发布标签。建议使用标签规则限制创建和修改权限。确认主分支构建通过，再从已审核的提交推送选定标签。
+
+```sh
+git tag -a python-v2.2.0 -m "Python 2.2.0"
+git push origin python-v2.2.0
+
+git tag -a java-v0.1.0 -m "Java 0.1.0"
+git push origin java-v0.1.0
+```
+
+## 许可
+
+SDK 和 Skill 采用 [MIT 许可证](LICENSE)。数据访问和 API 用量遵循账号授权。
