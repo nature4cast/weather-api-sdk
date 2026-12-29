@@ -19,7 +19,7 @@ public final class WeatherClient {
     private static final String DEFAULT_URLS = String.join(",",
             "https://weather.nature4cast.com",
             "https://weather1.nature4cast.com",
-            "https://weather2.nature4cast.com");
+            "https://weather2.nature4cast.com:12443");
     private static final DateTimeFormatter CYCLE = DateTimeFormatter.ofPattern("uuuuMMddHH")
             .withResolverStyle(java.time.format.ResolverStyle.STRICT);
     private static final Set<Integer> RETRY = Set.of(404, 409, 502, 503, 504);

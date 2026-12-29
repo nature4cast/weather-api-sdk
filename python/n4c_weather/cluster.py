@@ -9,7 +9,7 @@ from . import Weather, WeatherError
 DEFAULT_URLS = (
     "https://weather.nature4cast.com",
     "https://weather1.nature4cast.com",
-    "https://weather2.nature4cast.com",
+    "https://weather2.nature4cast.com:12443",
 )
 
 

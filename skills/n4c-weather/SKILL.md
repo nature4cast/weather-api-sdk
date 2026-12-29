@@ -5,7 +5,7 @@ description: 使用 Nature4Cast Weather API 和 n4c-weather Python SDK 查询气
 
 ## 准备
 
-使用 n4c-weather 2.2.1 或更高版本，从环境读取 WEATHER_API_KEY。Cluster 默认使用 Nature4Cast 的三个 HTTPS 节点。可用 WEATHER_API_URLS 按主、备、历史顺序覆盖全部地址，使用英文逗号分隔。2.2.0 需要显式配置三个地址。单节点使用 WEATHER_API_URL。只使用用户信任的 HTTPS 地址或本机回环地址。不要输出密钥、请求头、环境变量清单或含密钥的命令。缺少配置时请用户在运行环境中设置。
+使用 n4c-weather 2.2.2 或更高版本，从环境读取 WEATHER_API_KEY。Cluster 默认使用 Nature4Cast 的三个 HTTPS 节点。可用 WEATHER_API_URLS 按主、备、历史顺序覆盖全部地址，使用英文逗号分隔。2.2.0 和 2.2.1 需配置三个地址，历史节点使用 https://weather2.nature4cast.com:12443。单节点使用 WEATHER_API_URL。只使用用户信任的 HTTPS 地址或本机回环地址。不要输出密钥、请求头、环境变量清单或含密钥的命令。缺少配置时请用户在运行环境中设置。
 
 ## 查询
 

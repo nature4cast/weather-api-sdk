@@ -4,10 +4,10 @@
 
 使用 Python 或 Java 查询 Nature4Cast 气象预报。SDK 按 UTC 起报时间选择实时或历史节点，支持在查询预检阶段切换备用节点。
 
-| 客户端 | 安装来源 | 内置三节点的起始版本 |
+| 客户端 | 安装来源 | 内置下表地址的起始版本 |
 |---|---|---|
-| Python 3.10+ | [PyPI · n4c-weather](https://pypi.org/project/n4c-weather/) | 2.2.1 |
-| Java 17+ | [Maven Central · com.nature4cast:weather-api-sdk](https://central.sonatype.com/artifact/com.nature4cast/weather-api-sdk) | 0.1.1 |
+| Python 3.10+ | [PyPI · n4c-weather](https://pypi.org/project/n4c-weather/) | 2.2.2 |
+| Java 17+ | [Maven Central · com.nature4cast:weather-api-sdk](https://central.sonatype.com/artifact/com.nature4cast/weather-api-sdk) | 0.1.2 |
 
 ## 配置
 
@@ -17,7 +17,7 @@
 |---|---|---|
 | 1 | 实时主节点 | `https://weather.nature4cast.com` |
 | 2 | 实时备用节点 | `https://weather1.nature4cast.com` |
-| 3 | 历史节点 | `https://weather2.nature4cast.com` |
+| 3 | 历史节点 | `https://weather2.nature4cast.com:12443` |
 
 Python 的 `Cluster()` 和 Java 的 `new WeatherClient()` 均按以下优先级选择地址。
 
@@ -34,12 +34,12 @@ export WEATHER_API_URLS='http://127.0.0.1:18640,http://127.0.0.1:18641,http://12
 客户端向所选节点发送同一 API Key，请只指定可信服务。三节点客户端仅允许 HTTPS 或本机回环 HTTP。需要固定单个节点时使用 Python 的 `Weather(url)` 或 Java 的 `new WeatherClient(key, url)`。
 
 <details>
-<summary>使用已发布的 Python 2.2.0 或 Java 0.1.0</summary>
+<summary>旧版客户端覆盖历史节点端口</summary>
 
-旧版本需显式设置地址。Python 2.2.0 的 `Cluster()` 读取下列变量，Java 0.1.0 请调用 `new WeatherClient(System.getenv("WEATHER_API_KEY"), System.getenv("WEATHER_API_URLS").split(","))`。
+Python 2.2.1 和 Java 0.1.1 默认使用历史节点的 443 端口，请设置以下环境变量切换到 12443。Python 2.2.0 的 `Cluster()` 读取下列变量，Java 0.1.0 请调用 `new WeatherClient(System.getenv("WEATHER_API_KEY"), System.getenv("WEATHER_API_URLS").split(","))`。
 
 ```sh
-export WEATHER_API_URLS='https://weather.nature4cast.com,https://weather1.nature4cast.com,https://weather2.nature4cast.com'
+export WEATHER_API_URLS='https://weather.nature4cast.com,https://weather1.nature4cast.com,https://weather2.nature4cast.com:12443'
 ```
 
 </details>
@@ -83,14 +83,14 @@ Maven 项目在 `pom.xml` 的 `<dependencies>` 中添加以下依赖。
 <dependency>
     <groupId>com.nature4cast</groupId>
     <artifactId>weather-api-sdk</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
 </dependency>
 ```
 
 Gradle 项目启用 `mavenCentral()` 后，在 `dependencies` 中添加以下依赖。
 
 ```kotlin
-implementation("com.nature4cast:weather-api-sdk:0.1.1")
+implementation("com.nature4cast:weather-api-sdk:0.1.2")
 ```
 
 Java SDK 支持 V2 JSON 查询、估算、产品、轮次和单节点用量。批量二进制流请使用 Python 单节点客户端。

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "n4c-weather"
-version = "2.2.1"
+version = "2.2.2"
 description = "Nature4Cast weather data client"
 license = "MIT"
 license-files = ["LICENSE"]
