@@ -2,21 +2,55 @@
 
 [Python SDK](python/) · [Java SDK](java/) · [AI Agent Skill](skills/n4c-weather/SKILL.md)
 
-三个独立节点共用同一业务 API Key。SDK 在客户端按 UTC 起报时间选择节点。使用前需由服务提供方确认所选节点已开通 HTTPS、账号和气象数据。
+使用 Python 或 Java 查询 Nature4Cast 气象预报。SDK 按 UTC 起报时间选择实时或历史节点，支持在查询预检阶段切换备用节点。
+
+| 客户端 | 安装来源 | 内置三节点的起始版本 |
+|---|---|---|
+| Python 3.10+ | [PyPI · n4c-weather](https://pypi.org/project/n4c-weather/) | 2.2.1 |
+| Java 17+ | [Maven Central · com.nature4cast:weather-api-sdk](https://central.sonatype.com/artifact/com.nature4cast/weather-api-sdk) | 0.1.1 |
 
 ## 配置
 
-使用密钥管理器或运行环境注入 `WEATHER_API_KEY`。请勿将密钥写入源代码、命令历史或版本库。以下为三节点 HTTPS 配置示例，按实时主节点、实时备用节点、历史节点排列。
+默认只需通过密钥管理器或运行环境注入 `WEATHER_API_KEY`。请确保同一个业务账号已在目标节点开通。请勿将密钥写入代码、命令历史或版本库。
+
+| 优先顺序 | 节点 | 内置地址 |
+|---|---|---|
+| 1 | 实时主节点 | `https://weather.nature4cast.com` |
+| 2 | 实时备用节点 | `https://weather1.nature4cast.com` |
+| 3 | 历史节点 | `https://weather2.nature4cast.com` |
+
+Python 的 `Cluster()` 和 Java 的 `new WeatherClient()` 均按以下优先级选择地址。
+
+1. 构造函数显式传入的地址。Python 使用 `Cluster(urls=[primary, standby, history])`，Java 使用 `new WeatherClient(key, primary, standby, history)`。
+2. 环境变量 `WEATHER_API_URLS`，按主、备、历史顺序填写三个地址，以英文逗号分隔。空值、缺少节点或地址无效时会报错。恢复默认值请执行 `unset WEATHER_API_URLS`。
+3. 上表的三个内置地址。
+
+例如，使用以下配置连接本机测试实例。
+
+```sh
+export WEATHER_API_URLS='http://127.0.0.1:18640,http://127.0.0.1:18641,http://127.0.0.1:18642'
+```
+
+客户端向所选节点发送同一 API Key，请只指定可信服务。三节点客户端仅允许 HTTPS 或本机回环 HTTP。需要固定单个节点时使用 Python 的 `Weather(url)` 或 Java 的 `new WeatherClient(key, url)`。
+
+<details>
+<summary>使用已发布的 Python 2.2.0 或 Java 0.1.0</summary>
+
+旧版本需显式设置地址。Python 2.2.0 的 `Cluster()` 读取下列变量，Java 0.1.0 请调用 `new WeatherClient(System.getenv("WEATHER_API_KEY"), System.getenv("WEATHER_API_URLS").split(","))`。
 
 ```sh
 export WEATHER_API_URLS='https://weather.nature4cast.com,https://weather1.nature4cast.com,https://weather2.nature4cast.com'
 ```
 
-如果只有一个可用节点，将可信的单个服务地址设置为 `WEATHER_API_URL`。三节点客户端仅允许 HTTPS 或本机回环 HTTP。生产环境请勿通过明文 HTTP 发送 API Key。
+</details>
 
 ## Python 3.10+
 
-在仓库根目录运行 `python -m pip install ./python`。使用三节点客户端执行一次站点预报查询。
+```sh
+python -m pip install --upgrade n4c-weather
+```
+
+使用三节点客户端查询指定位置最新 HRES 起报后第 1 至第 3 小时的 100 米东西向风分量。
 
 ```python
 from n4c_weather.cluster import Cluster
@@ -30,7 +64,7 @@ with Cluster() as api:
     print(api.selected.last_request_id, api.selected.last_usage)
 ```
 
-单节点客户端沿用原有接口，支持 V1、V2、批量二进制流与同节点续传。
+单节点示例需另设 `WEATHER_API_URL`，指向可信的 HTTPS 服务。单节点客户端沿用原有接口，支持 V1、V2、批量二进制流与同节点续传。
 
 ```python
 import os
@@ -41,9 +75,25 @@ with Weather(os.environ["WEATHER_API_URL"], protocol="v2") as api:
     print(api.cycles("hres")[-4:])
 ```
 
-## Java 17+ 和 Maven
+## Java 17+
 
-确认 `mvn -v` 显示 JDK 17 或更高版本。在仓库根目录运行 `mvn -f java/pom.xml install`，在应用中添加 Maven 依赖 `com.nature4cast:weather-api-sdk:0.1.0`。当前版本支持 V2 JSON 查询、估算、产品、轮次和单节点用量。批量二进制流请使用 Python 单节点客户端。
+Maven 项目在 `pom.xml` 的 `<dependencies>` 中添加以下依赖。
+
+```xml
+<dependency>
+    <groupId>com.nature4cast</groupId>
+    <artifactId>weather-api-sdk</artifactId>
+    <version>0.1.1</version>
+</dependency>
+```
+
+Gradle 项目启用 `mavenCentral()` 后，在 `dependencies` 中添加以下依赖。
+
+```kotlin
+implementation("com.nature4cast:weather-api-sdk:0.1.1")
+```
+
+Java SDK 支持 V2 JSON 查询、估算、产品、轮次和单节点用量。批量二进制流请使用 Python 单节点客户端。
 
 ```java
 import com.nature4cast.weather.WeatherClient;
@@ -52,8 +102,7 @@ import java.util.Map;
 
 class Example {
     public static void main(String[] args) throws Exception {
-        var api = new WeatherClient(System.getenv("WEATHER_API_KEY"),
-                System.getenv("WEATHER_API_URLS").split(","));
+        var api = new WeatherClient();
         var result = api.query(Map.of("sources", List.of("hres"),
                 "cycle", "latest_common", "longitude", 102.71, "latitude", 25.04,
                 "variables", List.of("u100"), "lead_start", 1, "lead_end", 3,
@@ -70,13 +119,22 @@ class Example {
 
 - V2 JSON 的 `estimate` 和 `query` 支持三节点路由。显式轮次中任一轮早于当前 UTC 时间减 168 小时，整单发往历史节点。日期范围取首日最早请求小时，省略 hours 时按 00 UTC 计算。
 - 最新和近期查询按主、备、历史顺序调用 `/v2/estimate`。预检发生网络错误或返回 404、409、502、503、504 时尝试下一节点。认证、权限、限流和额度错误直接返回。
-- `latest`、`latest_common` 和 `latest_each` 由第一个预检成功的节点解析。当前版本未跨节点比较最新轮次。默认 mask 模式允许缺测，要求预检拒绝不完整数据时传 `missing="strict"`。
+- `latest`、`latest_common` 和 `latest_each` 由第一个预检成功的节点解析。当前版本未跨节点比较最新轮次。默认 `mask` 模式允许缺测，要求预检拒绝不完整数据时传 `missing="strict"`。
 - `query` 自动预检一次，再在所选节点执行实际查询。已发送的查询不会跨节点重放。Python 单节点传输重试复用幂等键。查询中断后请先核对原节点流水，跨节点切换可能重复计费。
-- 连接超时为 3 秒。Python 的 Cluster 保存最近一次选择的节点，请勿在多个并发任务间共享实例。
+- 三节点客户端连接超时为 3 秒。Python 的 `Cluster` 保存最近一次选择的节点，请勿在多个并发任务间共享实例。
 
 ## AI Agent Skill
 
 将 [skills/n4c-weather](skills/n4c-weather/) 整个目录复制到支持 SKILL.md 的客户端技能目录。Codex 可使用 `~/.codex/skills/n4c-weather/`。安装 Python SDK 并配置环境变量后，可请求“使用 $n4c-weather 估算查询昆明站点最新 HRES 未来 3 小时 100 米东西向风分量的用量”。
+
+## 从源码构建
+
+在仓库根目录执行以下命令。请确认 `mvn -v` 显示 JDK 17 或更高版本。
+
+```sh
+python -m pip install ./python
+mvn -f java/pom.xml install
+```
 
 ## 本地集成测试
 
@@ -97,19 +155,13 @@ java -cp "java/target/classes:$(cat java/target/cp.txt)" tests/Smoke.java
 | PyPI | python/pyproject.toml | `python-v2.2.0` | pypi |
 | Maven Central | java/pom.xml | `java-v0.1.0` | maven-central |
 
-首次发布前完成以下配置。
+维护者可按以下步骤核对发布配置。
 
 1. 在 [PyPI Trusted Publishing](https://pypi.org/manage/account/publishing/) 添加 GitHub 发布者。项目为 `n4c-weather`，所有者为 `nature4cast`，仓库为 `weather-api-sdk`，工作流文件为 `python.yml`，环境为 `pypi`。使用 OIDC，无需保存 PyPI API Token。
 2. 在 [Central Portal](https://central.sonatype.com/) 验证 `com.nature4cast` 命名空间，生成用户令牌。将令牌的用户名和密码分别存为 `maven-central` 环境的 `CENTRAL_USERNAME` 和 `CENTRAL_PASSWORD`。发布签名公钥，配置签名专用的 ASCII 装甲私钥 `GPG_PRIVATE_KEY` 和口令 `GPG_PASSPHRASE`。
 3. 在 GitHub 仓库设置中限制两个环境只接受相应的发布标签。建议使用标签规则限制创建和修改权限。确认主分支构建通过，再从已审核的提交推送选定标签。
 
-```sh
-git tag -a python-v2.2.0 -m "Python 2.2.0"
-git push origin python-v2.2.0
-
-git tag -a java-v0.1.0 -m "Java 0.1.0"
-git push origin java-v0.1.0
-```
+例如，版本文件更新后可分别推送 `python-vX.Y.Z` 或 `java-vX.Y.Z`，将 X.Y.Z 替换为未发布的新版本。请勿复用已发布标签。
 
 ## 许可
 

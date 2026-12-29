@@ -11,8 +11,10 @@ class Smoke {
         String past = LocalDate.now(ZoneOffset.UTC).minusDays(12)
                 .format(DateTimeFormatter.BASIC_ISO_DATE) + "00";
         for (int i = 0; i < 3; i++) {
-            var client = new WeatherClient(System.getenv("WEATHER_API_KEY"),
-                    i == 1 ? "http://127.0.0.1:1" : urls[0], urls[1], urls[2]);
+            var client = i == 1
+                    ? new WeatherClient(System.getenv("WEATHER_API_KEY"),
+                            "http://127.0.0.1:1", urls[1], urls[2])
+                    : new WeatherClient();
             var result = client.query(Map.of("sources", List.of("hres"),
                     "cycle", i == 2 ? past : "latest", "longitude", 102.71, "latitude", 25.04,
                     "variables", List.of("u100"), "lead_end", 2, "missing", "strict"));

@@ -16,6 +16,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public final class WeatherClient {
+    private static final String DEFAULT_URLS = String.join(",",
+            "https://weather.nature4cast.com",
+            "https://weather1.nature4cast.com",
+            "https://weather2.nature4cast.com");
     private static final DateTimeFormatter CYCLE = DateTimeFormatter.ofPattern("uuuuMMddHH")
             .withResolverStyle(java.time.format.ResolverStyle.STRICT);
     private static final Set<Integer> RETRY = Set.of(404, 409, 502, 503, 504);
@@ -23,6 +27,24 @@ public final class WeatherClient {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     private final List<URI> nodes;
     private final String key;
+
+    public WeatherClient() {
+        this(System.getenv("WEATHER_API_KEY"));
+    }
+
+    public WeatherClient(String key) {
+        this(key, configuredUrls());
+    }
+
+    private static String[] configuredUrls() {
+        String[] urls = System.getenv().getOrDefault("WEATHER_API_URLS", DEFAULT_URLS).split(",", -1);
+        if (urls.length != 3) throw new IllegalArgumentException("WEATHER_API_URLS 需要三个地址");
+        return urls;
+    }
+
+    public List<URI> nodes() {
+        return nodes;
+    }
 
     public WeatherClient(String key, String... urls) {
         if (key == null || key.isBlank() || (urls.length != 1 && urls.length != 3))

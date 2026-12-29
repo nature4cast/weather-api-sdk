@@ -26,6 +26,13 @@ jobs:
           version=$(python3 -c 'import xml.etree.ElementTree as et; print(et.parse("java/pom.xml").findtext("{*}version"))')
           test "$GITHUB_REF_NAME" = "java-v$version"
       - run: mvn -B -ntp -f java/pom.xml clean verify
+      - name: Verify node selection
+        run: |
+          mvn -B -ntp -f java/pom.xml dependency:build-classpath -Dmdep.outputFile=target/cp.txt
+          cp="java/target/classes:$(cat java/target/cp.txt)"
+          env -u WEATHER_API_URLS java -cp "$cp" tests/Addresses.java
+          WEATHER_API_URLS='' java -cp "$cp" tests/Addresses.java invalid
+          WEATHER_API_URLS='https://a,https://b,' java -cp "$cp" tests/Addresses.java invalid
       - uses: actions/upload-artifact@v5
         with:
           name: java-dist

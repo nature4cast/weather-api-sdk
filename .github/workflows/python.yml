@@ -30,6 +30,7 @@ jobs:
           python -m twine check --strict dist/*
           python -m pip install dist/*.whl
           python -c 'from n4c_weather import Weather; from n4c_weather.cluster import Cluster'
+          python tests/addresses.py
       - uses: actions/upload-artifact@v5
         with:
           name: python-dist

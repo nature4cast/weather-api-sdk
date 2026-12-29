@@ -19,7 +19,7 @@ for primary, cycle, expected in [
     ("http://127.0.0.1:1", "latest_common", 1),
     (urls[0], past, 2),
 ]:
-    with Cluster([primary, *urls[1:]]) as api:
+    with Cluster([primary, *urls[1:]] if expected == 1 else None) as api:
         data = api.query(**q, cycle=cycle)
         assert api.selected is api.nodes[expected]
         assert data["results"]["hres"]["forecasts"][0]["values"]["u100"]

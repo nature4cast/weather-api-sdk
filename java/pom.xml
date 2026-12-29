@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.nature4cast</groupId>
   <artifactId>weather-api-sdk</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <name>Nature4Cast Weather API SDK</name>
   <description>Java client for the Nature4Cast Weather API</description>
   <url>https://github.com/nature4cast/weather-api-sdk</url>

@@ -6,6 +6,12 @@ import httpx
 
 from . import Weather, WeatherError
 
+DEFAULT_URLS = (
+    "https://weather.nature4cast.com",
+    "https://weather1.nature4cast.com",
+    "https://weather2.nature4cast.com",
+)
+
 
 def _historical(params, now):
     if params.get("start"):
@@ -23,7 +29,9 @@ def _historical(params, now):
 
 class Cluster:
     def __init__(self, urls=None, *, key=None, timeout=120):
-        urls = urls or os.environ["WEATHER_API_URLS"].split(",")
+        if urls is None:
+            configured = os.getenv("WEATHER_API_URLS")
+            urls = DEFAULT_URLS if configured is None else configured.split(",")
         self.urls = tuple(u.strip().rstrip("/") for u in urls)
         if len(self.urls) != 3:
             raise ValueError("按主、备、历史顺序配置三个地址")

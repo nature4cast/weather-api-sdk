@@ -2,7 +2,21 @@
 
 Nature4Cast 气象 API 的 Python 客户端，支持单节点访问、三节点预检和按 UTC 起报时间路由。
 
-通过环境配置 `WEATHER_API_KEY` 和可信的 HTTPS 地址 `WEATHER_API_URL`。
+```sh
+python -m pip install --upgrade n4c-weather
+```
+
+从 2.2.1 开始，配置 `WEATHER_API_KEY` 后，`Cluster()` 默认使用 Nature4Cast 的三个 HTTPS 节点。可通过 `WEATHER_API_URLS` 按实时主、实时备、历史顺序覆盖全部地址，地址之间用英文逗号分隔。显式传入的 `urls` 优先。
+
+```python
+from n4c_weather.cluster import Cluster
+
+with Cluster() as api:
+    print(api.estimate(sources=["hres"], cycle="latest", longitude=102.71,
+                       latitude=25.04, variables=["u100"], lead_end=3))
+```
+
+单节点查询需另设 `WEATHER_API_URL`，指向可信的 HTTPS 地址。
 
 ```python
 import os
