@@ -1,8 +1,8 @@
 # Nature4Cast Weather API SDK
 
-[Python SDK](python/) · [Java SDK](java/) · [AI Agent Skill](skills/n4c-weather/SKILL.md)
+[气象数据服务 API 使用手册（PDF）](docs/weather-api-manual.pdf) · [Python SDK](python/) · [Java SDK](java/) · [AI Agent Skill](skills/n4c-weather/SKILL.md)
 
-使用 Python 或 Java 查询 Nature4Cast 气象预报。SDK 按 UTC 起报时间选择实时或历史节点，支持在查询预检阶段切换备用节点。
+使用 Python、Java 或 HTTPS 查询 Nature4Cast 气象预报。手册第 2 章以昆明气温为例，分别演示三种调用方式。第 4、5 章介绍邻域、区域和批量取数。
 
 | 客户端 | 安装来源 | 内置下表地址的起始版本 |
 |---|---|---|
