@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nature4Cast 气象查询"
+  short_description: "查询气象产品与历史预报，核对起报时间、单位、可用轮次及额度"
+  default_prompt: "使用 $n4c-weather 查询指定站点的预报，先核对产品、变量和起报时间并估算用量。"

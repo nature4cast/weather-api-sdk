@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.env
+build/
+dist/
+target/
+*.class
+.idea/
+.DS_Store
+.ruff_cache/
