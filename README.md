@@ -25,13 +25,16 @@ Python 的 `Cluster()` 和 Java 的 `new WeatherClient()` 均按以下优先级�
 2. 环境变量 `WEATHER_API_URLS`，按主、备、历史顺序填写三个地址，以英文逗号分隔。空值、缺少节点或地址无效时会报错。恢复默认值请执行 `unset WEATHER_API_URLS`。
 3. 上表的三个内置地址。
 
-例如，使用以下配置连接本机测试实例。
+正常访问公网服务只需配置 API Key。若程序和气象服务在同一台机器上，且本机服务同时提供实时和历史数据，可在启动程序的终端执行：
 
 ```sh
-export WEATHER_API_URLS='http://127.0.0.1:18640,http://127.0.0.1:18641,http://127.0.0.1:18642'
+base='http://127.0.0.1:8100'
+export WEATHER_API_URLS="$base,$base,$base"
 ```
 
-客户端向所选节点发送同一 API Key，请只指定可信服务。三节点客户端仅允许 HTTPS 或本机回环 HTTP。需要固定单个节点时使用 Python 的 `Weather(url)` 或 Java 的 `new WeatherClient(key, url)`。
+三个地址都要带协议。只填写可信的 HTTPS 地址或本机回环 HTTP 地址，客户端会向所选服务发送 API Key。上例的三个入口指向同一个服务，本机服务停止时没有其他服务器可切换。修改或取消设置后，从同一终端重新启动客户端。
+
+需要固定单个地址时使用 Python 的 `Weather(url, protocol="v2")` 或 Java 的 `new WeatherClient(key, url)`。Python 的 `Weather()` 读取单数变量 `WEATHER_API_URL`，不使用 `WEATHER_API_URLS`。
 
 <details>
 <summary>旧版客户端覆盖历史节点端口</summary>
@@ -64,15 +67,15 @@ with Cluster() as api:
     print(api.selected.last_request_id, api.selected.last_usage)
 ```
 
-单节点示例需另设 `WEATHER_API_URL`，指向可信的 HTTPS 服务。单节点客户端沿用原有接口，支持 V1、V2、批量二进制流与同节点续传。
+查询目录和批量下载沿用上述三个地址。用 `sdk.nodes[0]` 查询产品目录，用 `sdk.nodes[2]` 查询历史起报、下载批量数据。断点续传时使用原来的入口。
 
 ```python
-import os
-from n4c_weather import Weather
+from n4c_weather.cluster import Cluster
 
-with Weather(os.environ["WEATHER_API_URL"], protocol="v2") as api:
-    print(api.sources().keys())
-    print(api.cycles("hres")[-4:])
+with Cluster() as sdk:
+    print(sdk.nodes[0].sources().keys())
+    history = sdk.nodes[2]
+    print(history.cycles("hres")[-4:])
 ```
 
 ## Java 17+
@@ -113,7 +116,7 @@ class Example {
 }
 ```
 
-构造函数传入单个 URL 时固定节点。三地址模式的 `sources()` 和 `usage()` 读取主节点，`cycles(source)` 读取历史节点。各节点的用量独立。
+构造函数传入单个 URL 时固定节点。三地址模式的 `sources()` 和 `usage()` 读取主节点，`cycles(source)` 读取历史节点。
 
 ## 路由与重试
 
